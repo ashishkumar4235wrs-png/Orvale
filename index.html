@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orvale — Hand-finished timepieces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a0a0c;--paper:#f4f4f0;--gold:#d4af37;--mute:rgba(244,244,240,.58);--line:rgba(244,244,240,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--paper);font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-weight:300}
+#gl{position:fixed;inset:0;z-index:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+#loader{position:fixed;inset:0;z-index:50;background:var(--ink);display:flex;align-items:flex-end;justify-content:space-between;padding:4vw}
+#loader .n{font:800 clamp(5rem,22vw,20rem)/.8 Syne,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#loader .n sup{font-size:.2em;color:var(--gold);vertical-align:top}
+#loader p{max-width:15rem;color:var(--mute);font-size:.85rem;line-height:1.6;text-align:right}
+header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:2rem 4vw;mix-blend-mode:difference}
+.logo{font:800 1.25rem Syne,sans-serif;letter-spacing:.02em}
+nav{display:flex;gap:1.6rem;font-size:.85rem}
+nav button{opacity:.55;transition:opacity .3s;padding:.3rem 0;border-bottom:1px solid transparent}
+nav button.on,nav button:hover{opacity:1;border-color:var(--gold)}
+#stage{position:fixed;inset:0;z-index:10;perspective:2600px;perspective-origin:50% 50%}
+.page{position:absolute;inset:0;display:flex;align-items:center;padding:0 4vw;transform-origin:0 50%;will-change:transform;visibility:hidden}
+.page.cur{visibility:visible}
+.card{width:100%;height:76vh;margin-top:4vh;display:grid;position:relative;background:linear-gradient(100deg,rgba(10,10,12,.72),rgba(10,10,12,.35));border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 40px 120px rgba(0,0,0,.6)}
+.hero{align-content:end;padding:clamp(1.5rem,4vw,4rem)}
+h1{font:800 clamp(3.4rem,11.5vw,12rem)/.84 Syne,sans-serif;letter-spacing:-.045em}
+h1 span{display:block;color:transparent;-webkit-text-stroke:1px rgba(244,244,240,.7)}
+.hero .row{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;margin-top:2.4rem}
+.lede{max-width:27rem;color:var(--mute);line-height:1.7;font-size:.98rem}
+.btn{padding:1rem 1.8rem;border:1px solid var(--gold);color:var(--gold);font-weight:500;font-size:.88rem;transition:background .35s,color .35s}
+.btn:hover{background:var(--gold);color:var(--ink)}
+.split{grid-template-columns:1fr 1fr;gap:4vw;padding:clamp(1.5rem,4vw,4rem);align-items:center}
+h2{font:700 clamp(2.2rem,5vw,5rem)/.98 Syne,sans-serif;letter-spacing:-.03em}
+.split p{color:var(--mute);line-height:1.8;max-width:30rem;margin-top:1.6rem}
+.spec{display:grid;gap:0;border-top:1px solid var(--line)}
+.spec div{display:flex;justify-content:space-between;padding:1.25rem 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.spec b{font-weight:400;color:var(--gold)}
+.film{padding:0;overflow:visible;place-items:center;background:none;border:0;box-shadow:none;backdrop-filter:none}
+.glow{position:absolute;inset:-6%;width:112%;height:112%;filter:blur(70px) saturate(1.6);opacity:.65;z-index:0;pointer-events:none}
+.frame{position:relative;z-index:1;width:100%;height:100%;background:#000;border:1px solid var(--line);overflow:hidden}
+.frame video{width:100%;height:100%;object-fit:cover;display:block}
+.ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:1.5rem;padding:1.4rem 1.8rem;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.ctrl button{font-size:.85rem;font-weight:500;padding:.55rem 1.1rem;border:1px solid rgba(244,244,240,.4);transition:border-color .3s,color .3s}
+.ctrl button:hover{border-color:var(--gold);color:var(--gold)}
+.bar{flex:1;height:1px;background:var(--line);position:relative}
+.bar i{position:absolute;left:0;top:-1px;height:3px;width:0;background:var(--gold)}
+.cap{font:700 1.1rem Syne,sans-serif}
+.contact{align-content:center;padding:clamp(1.5rem,4vw,4rem)}
+.contact a{display:inline-block;margin-top:2rem;font:700 clamp(1.4rem,4vw,3.6rem)/1.1 Syne,sans-serif;color:var(--paper);text-decoration:none;border-bottom:1px solid var(--gold);padding-bottom:.4rem;transition:color .3s}
+.contact a:hover{color:var(--gold)}
+.contact small{display:block;margin-top:3rem;color:var(--mute);font-size:.82rem;line-height:1.8}
+.ui{position:fixed;z-index:20;left:4vw;right:4vw;bottom:1.6rem;display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--mute)}
+.ui .arrows{display:flex;gap:.6rem}
+.ui .arrows button{width:2.8rem;height:2.8rem;border:1px solid var(--line);color:var(--paper);transition:border-color .3s,color .3s}
+.ui .arrows button:hover{border-color:var(--gold);color:var(--gold)}
+#count{font-variant-numeric:tabular-nums}
+.rev>div:first-child{order:2}
+.sw{display:flex;gap:.8rem;margin:2rem 0 1.4rem}
+.sw button{width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--line);position:relative;transition:transform .35s}
+.sw button i{position:absolute;inset:4px;border-radius:50%}
+.sw button.on{border-color:var(--paper);transform:scale(1.12)}
+.price{font:700 1.6rem Syne,sans-serif;margin-top:.4rem}
+.tl{list-style:none;border-left:1px solid var(--line);padding-left:2rem}
+.tl li{position:relative;padding:0 0 2rem}
+.tl li:last-child{padding:0}
+.tl li:before{content:"";position:absolute;left:calc(-2rem - 4px);top:.5rem;width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.tl b{font:700 1.5rem Syne,sans-serif;display:block;margin-bottom:.3rem}
+.tl span{color:var(--mute);font-size:.92rem;line-height:1.6;display:block;max-width:26rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)}
+.stats div{padding:2rem 0;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){border-right:1px solid var(--line);padding-right:1.5rem}
+.stats div:nth-child(even){padding-left:1.5rem}
+.stats b{display:block;font:800 clamp(2.4rem,5vw,4.6rem)/1 Syne,sans-serif;letter-spacing:-.04em}
+.stats span{color:var(--mute);font-size:.85rem}
+form{display:grid;gap:1.2rem;margin-top:2rem;max-width:34rem}
+form input,form select,form textarea{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--paper);font:inherit;padding:.8rem 0;border-radius:0}
+form select option{background:var(--ink)}
+form input:focus,form select:focus,form textarea:focus{outline:0;border-color:var(--gold)}
+form .btn{justify-self:start}
+#ok{color:var(--gold);font-size:.9rem;min-height:1.2rem}
+#prog2{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;z-index:60}
+#cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid var(--gold);border-radius:50%;z-index:70;pointer-events:none;mix-blend-mode:difference;transition:width .3s,height .3s,margin .3s,background .3s}
+#cur.big{width:64px;height:64px;margin:-32px 0 0 -32px;background:rgba(212,175,55,.25)}
+@media(hover:none){#cur{display:none}}
+@media(max-width:800px){nav{display:none}.split{grid-template-columns:1fr;gap:1.5rem;overflow:auto;align-content:start}.rev>div:first-child{order:0}.stats b{font-size:2.2rem}.hero .row{flex-direction:column;align-items:flex-start}.card{height:72vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="n"><span id="pct">0</span><sup>%</sup></div><p>Calibrating the movement. One moment.</p></div>
+<canvas id="gl"></canvas>
+<header><div class="logo">Orvale</div><nav id="nav"><button>Atelier</button><button>Craft</button><button>Collection</button><button>Heritage</button><button>Film</button><button>Service</button><button>Visit</button></nav></header>
+<main id="stage">
+<section class="page"><div class="card hero"><h1>Time,<span>unhurried.</span></h1><div class="row"><p class="lede">Orvale builds forty watches a year in a single workshop. Every bridge is bevelled by hand, every case polished until it holds a reflection.</p><button class="btn" data-go="1">See how it's made</button></div></div></section>
+<section class="page"><div class="card split rev"><div><h2>Three hundred hours for one movement.</h2><p>We cut, finish and assemble in-house. A watchmaker signs the caseback only when the piece has run flawlessly for thirty days on the bench.</p></div><div class="spec"><div>Annual production<b>40 pieces</b></div><div>Case<b>18k recycled gold</b></div><div>Power reserve<b>72 hours</b></div><div>Warranty<b>Lifetime service</b></div></div></div></section>
+<section class="page"><div class="card split"><div><h2 id="cname">Champagne gold</h2><p id="cdesc">Warm, quiet, and the colour the house is known for. Brushed flanks, polished bevels.</p><div class="sw" role="group" aria-label="Case finish"><button class="on" data-c="#d4af37" data-r=".22" data-n="Champagne gold" data-p="$18,400" data-d="Warm, quiet, and the colour the house is known for. Brushed flanks, polished bevels." aria-label="Champagne gold"><i style="background:#d4af37"></i></button><button data-c="#c98f7a" data-r=".26" data-n="Rose gold" data-p="$18,900" data-d="Copper-rich gold that deepens against skin. Offered with a sunburst slate dial." aria-label="Rose gold"><i style="background:#c98f7a"></i></button><button data-c="#d3d6da" data-r=".14" data-n="Platinum" data-p="$24,200" data-d="Dense, cool and almost mirror-like. Cut from a single block of 950 platinum." aria-label="Platinum"><i style="background:#d3d6da"></i></button><button data-c="#2c2c31" data-r=".38" data-n="Black ceramic" data-p="$15,600" data-d="Scratch-proof matte case with gold-filled indices. Lightest piece in the range." aria-label="Black ceramic"><i style="background:#2c2c31"></i></button></div><div class="price" id="cprice">$18,400</div></div><div></div></div></section>
+<section class="page"><div class="card split rev"><div><h2>A workshop that kept its pace.</h2><p>Four dates, in the order they happened.</p></div><ul class="tl"><li><b>2009</b><span>First bench set up in a rented room above a jeweller's shop.</span></li><li><b>2014</b><span>Our own movement, finished entirely by hand, runs its first full year.</span></li><li><b>2019</b><span>All gold switches to certified recycled sources.</span></li><li><b>2024</b><span>Production capped at forty pieces so no watch is ever rushed.</span></li></ul></div></section>
+<section class="page"><div class="card film"><canvas class="glow" id="glow" width="32" height="18"></canvas><div class="frame"><video id="vid" loop muted playsinline preload="auto" crossorigin="anonymous"><source src="media/showreel.mp4" type="video/mp4"><source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" type="video/mp4"></video><div class="ctrl"><span class="cap">The bench, 2026</span><div class="bar"><i id="prog"></i></div><button id="pp">Pause</button><button id="mu">Sound on</button></div></div></div></section>
+<section class="page"><div class="card split"><div><h2>Made to be serviced, not replaced.</h2><p>Every Orvale returns to the bench every five years for cleaning and regulation, free for the life of the watch.</p></div><div class="stats"><div><b data-n="40">0</b><span>pieces a year</span></div><div><b data-n="312">0</b><span>hours per movement</span></div><div><b data-n="30">0</b><span>days of bench testing</span></div><div><b data-n="25">0</b><span>year heirloom guarantee</span></div></div></div></section>
+<section class="page"><div class="card contact"><h2>Book a private viewing.</h2><form id="f"><input type="text" placeholder="Full name" aria-label="Full name" required><input type="email" placeholder="Email address" aria-label="Email address" required><select aria-label="Finish of interest"><option>Champagne gold</option><option>Rose gold</option><option>Platinum</option><option>Black ceramic</option></select><textarea rows="2" placeholder="Preferred dates, wrist size, questions" aria-label="Message"></textarea><button class="btn" type="submit">Request viewing</button><div id="ok" role="status"></div></form></div></section>
+</main>
+<div id="prog2"></div><div id="cur"></div><div class="ui"><span><span id="count">01</span> of <span id="total"></span></span><div class="arrows"><button id="prev" aria-label="Previous page">&larr;</button><button id="next" aria-label="Next page">&rarr;</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+(function(){
+var canvas=document.getElementById('gl');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+var scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0a0c);scene.fog=new THREE.FogExp2(0x0a0a0c,.045);
+var camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,9);
+
+var envScene=new THREE.Scene();
+[[0xffffff,8,[0,6,0],[8,.2,8]],[0xffe2a8,5,[-6,0,2],[.2,6,6]],[0xaab4c8,3,[6,-1,3],[.2,5,5]]].forEach(function(d){
+var m=new THREE.Mesh(new THREE.BoxGeometry(d[3][0],d[3][1],d[3][2]),new THREE.MeshBasicMaterial({color:new THREE.Color(d[0]).multiplyScalar(d[1])}));
+m.position.set(d[2][0],d[2][1],d[2][2]);envScene.add(m)});
+var pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(envScene,.04).texture;
+
+var gold=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:1,roughness:.22});
+var steel=new THREE.MeshStandardMaterial({color:0x1b1b1f,metalness:.9,roughness:.35});
+var rig=new THREE.Group();scene.add(rig);
+var bezel=new THREE.Mesh(new THREE.TorusGeometry(2.1,.2,48,160),gold);rig.add(bezel);
+var dial=new THREE.Mesh(new THREE.CylinderGeometry(1.95,1.95,.18,96),steel);dial.rotation.x=Math.PI/2;rig.add(dial);
+for(var i=0;i<12;i++){var a=i/12*Math.PI*2,big=i%3===0;
+var t=new THREE.Mesh(new THREE.BoxGeometry(big?.09:.04,big?.34:.2,.06),gold);
+t.position.set(Math.sin(a)*1.6,Math.cos(a)*1.6,.12);t.rotation.z=-a;rig.add(t)}
+var hands=new THREE.Group();hands.position.z=.18;rig.add(hands);
+function hand(l,w){var m=new THREE.Mesh(new THREE.BoxGeometry(w,l,.025),gold);m.position.y=l/2-.12;var g=new THREE.Group();g.add(m);hands.add(g);return g}
+var hH=hand(1.0,.09),hM=hand(1.45,.06),hS=hand(1.65,.016);
+var pin=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.1,24),gold);pin.rotation.x=Math.PI/2;pin.position.z=.2;rig.add(pin);
+var lugs=[[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){
+var l=new THREE.Mesh(new THREE.BoxGeometry(.5,1.1,.35),gold);l.position.set(s[0]*1.1,s[1]*2.45,-.05);l.rotation.z=s[0]*s[1]*.12;rig.add(l)});
+var crown=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.35,32),gold);crown.rotation.z=Math.PI/2;crown.position.set(2.45,0,0);rig.add(crown);
+
+var key=new THREE.DirectionalLight(0xfff0d0,2.2);key.position.set(4,5,6);scene.add(key);
+var rim=new THREE.PointLight(0xd4af37,30,20);rim.position.set(-5,-2,-2);scene.add(rim);
+
+var dust=new THREE.BufferGeometry(),pos=new Float32Array(900);
+for(var k=0;k<pos.length;k++)pos[k]=(Math.random()-.5)*24;
+dust.setAttribute('position',new THREE.BufferAttribute(pos,3));
+var points=new THREE.Points(dust,new THREE.PointsMaterial({color:0xd4af37,size:.025,transparent:true,opacity:.55}));scene.add(points);
+
+var poses=[
+{x:2.6,y:-.1,z:0,rx:.35,ry:-.5,s:1.05},
+{x:-2.9,y:.1,z:-1,rx:-.2,ry:.9,s:.9},
+{x:3,y:0,z:0,rx:.15,ry:.3,s:1.1},
+{x:-3,y:.2,z:-1,rx:.4,ry:-.9,s:.9},
+{x:0,y:.2,z:-7,rx:.1,ry:Math.PI*1.1,s:.7},
+{x:3,y:.1,z:-1,rx:-.3,ry:Math.PI*2.4,s:.95},
+{x:3,y:.3,z:-.5,rx:.5,ry:-Math.PI*.8,s:1}];
+var tgt={x:2.6,y:-.1,z:0,rx:.35,ry:-.5,s:1.05};
+rig.position.set(0,0,-14);
+var mx=0,my=0,cx=0,cy=0;
+addEventListener('pointermove',function(e){mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1});
+function size(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+
+var clock=new THREE.Clock();
+renderer.setAnimationLoop(function(){
+var t=clock.getElapsedTime(),d=new Date();
+cx+=(mx-cx)*.05;cy+=(my-cy)*.05;
+camera.position.x=cx*.9;camera.position.y=-cy*.6;camera.lookAt(0,0,0);
+var mobile=innerWidth<800,k=.07;
+rig.position.x+=((mobile?0:tgt.x)-rig.position.x)*k;
+rig.position.y+=(tgt.y+Math.sin(t*.8)*.08-rig.position.y)*k;
+rig.position.z+=(tgt.z-rig.position.z)*k;
+rig.rotation.x+=(tgt.rx+cy*.12-rig.rotation.x)*k;
+rig.rotation.y+=(tgt.ry+cx*.25-rig.rotation.y)*k;
+var sc=rig.scale.x+(tgt.s-rig.scale.x)*k;rig.scale.setScalar(sc);
+hS.rotation.z=-(d.getSeconds()+d.getMilliseconds()/1000)/60*Math.PI*2;
+hM.rotation.z=-(d.getMinutes()+d.getSeconds()/60)/60*Math.PI*2;
+hH.rotation.z=-((d.getHours()%12)+d.getMinutes()/60)/12*Math.PI*2;
+points.rotation.y=t*.01;points.position.y=Math.sin(t*.2)*.3;
+renderer.render(scene,camera)});
+
+var pages=[].slice.call(document.querySelectorAll('.page')),navBtns=document.querySelectorAll('#nav button'),
+cur=0,busy=false,count=document.getElementById('count');
+pages[0].classList.add('cur');
+pages.forEach(function(p,i){p.style.zIndex=pages.length-i});
+function mark(){navBtns.forEach(function(b,i){b.classList.toggle('on',i===cur)});count.textContent='0'+(cur+1);tgt=poses[cur];
+cur===4?playVid():pauseVid();bar.style.transform='scaleX('+cur/(pages.length-1)+')';if(cur===5)stats()}
+function go(n){
+if(busy||n===cur||n<0||n>=pages.length)return;busy=true;
+var from=pages[cur],to=pages[n],fwd=n>cur;
+to.classList.add('cur');
+var done=function(){from.classList.remove('cur');busy=false};
+if(fwd){
+to.style.zIndex=1;from.style.zIndex=9;
+gsap.set(to,{rotationY:0,opacity:0,scale:.94,transformOrigin:'0% 50%'});
+gsap.to(to,{opacity:1,scale:1,duration:1.1,ease:'power3.out'});
+gsap.to(from,{rotationY:-112,duration:1.25,ease:'power3.inOut',transformOrigin:'0% 50%',onComplete:function(){gsap.set(from,{rotationY:0,opacity:0});done()}});
+}else{
+to.style.zIndex=9;from.style.zIndex=1;
+gsap.set(to,{rotationY:-112,opacity:1,scale:1,transformOrigin:'0% 50%'});
+gsap.to(to,{rotationY:0,duration:1.25,ease:'power3.inOut'});
+gsap.to(from,{opacity:0,scale:.94,duration:1.1,ease:'power2.in',onComplete:done});
+}
+cur=n;mark()}
+var bar=document.getElementById('prog2');document.getElementById('total').textContent='0'+pages.length;
+function stats(){document.querySelectorAll('.stats b').forEach(function(b){var o={v:0};gsap.to(o,{v:+b.dataset.n,duration:1.6,delay:.5,ease:'power2.out',onUpdate:function(){b.textContent=Math.round(o.v)}})})}
+var sw=document.querySelectorAll('.sw button');
+sw.forEach(function(b){b.onclick=function(){sw.forEach(function(x){x.classList.remove('on')});b.classList.add('on');var c=new THREE.Color(b.dataset.c);
+gsap.to(gold.color,{r:c.r,g:c.g,b:c.b,duration:.9,ease:'power2.out'});gsap.to(gold,{roughness:+b.dataset.r,duration:.9});gsap.to(rim.color,{r:c.r,g:c.g,b:c.b,duration:.9});
+document.getElementById('cname').textContent=b.dataset.n;document.getElementById('cprice').textContent=b.dataset.p;document.getElementById('cdesc').textContent=b.dataset.d}});
+document.getElementById('f').onsubmit=function(e){e.preventDefault();document.getElementById('ok').textContent='Thank you. We will reply within one working day.';e.target.reset()};
+var cr=document.getElementById('cur'),qx=gsap.quickTo(cr,'x',{duration:.35,ease:'power3'}),qy=gsap.quickTo(cr,'y',{duration:.35,ease:'power3'});
+addEventListener('pointermove',function(e){qx(e.clientX);qy(e.clientY);cr.classList.toggle('big',!!e.target.closest('button,a,select,input,textarea'))});
+var step=function(d){go(cur+d)};
+document.getElementById('next').onclick=function(){step(1)};
+document.getElementById('prev').onclick=function(){step(-1)};
+navBtns.forEach(function(b,i){b.onclick=function(){go(i)}});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(+b.dataset.go)}});
+addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowDown')step(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')step(-1)});
+var wl=0;addEventListener('wheel',function(e){if(e.target.closest('textarea'))return;if(Math.abs(e.deltaY)<20||Date.now()-wl<1400)return;wl=Date.now();step(e.deltaY>0?1:-1)},{passive:true});
+var ty=0,tx=0;addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1)});
+
+var vid=document.getElementById('vid'),pp=document.getElementById('pp'),mu=document.getElementById('mu'),prog=document.getElementById('prog'),
+glow=document.getElementById('glow'),gx=glow.getContext('2d');
+function playVid(){vid.play().then(function(){pp.textContent='Pause'}).catch(function(){pp.textContent='Play'})}
+function pauseVid(){vid.pause();pp.textContent='Play'}
+pp.onclick=function(){vid.paused?playVid():pauseVid()};
+mu.onclick=function(){vid.muted=!vid.muted;mu.textContent=vid.muted?'Sound on':'Sound off'};
+vid.addEventListener('timeupdate',function(){if(vid.duration)prog.style.width=vid.currentTime/vid.duration*100+'%'});
+setInterval(function(){if(!vid.paused&&vid.readyState>1){try{gx.drawImage(vid,0,0,32,18)}catch(e){}}},120);
+
+var pct=document.getElementById('pct'),o={v:0};
+var ready=document.fonts?document.fonts.ready:Promise.resolve();
+gsap.to(o,{v:100,duration:2.8,ease:'power2.inOut',onUpdate:function(){pct.textContent=Math.round(o.v)},onComplete:function(){
+ready.then(function(){
+var tl=gsap.timeline();
+tl.to('#loader',{yPercent:-100,duration:1.1,ease:'expo.inOut'})
+.to(rig.position,{z:0,duration:2.2,ease:'power3.out'},'-=.5')
+.from('h1',{yPercent:40,opacity:0,duration:1.2,ease:'power3.out'},'-=1.6')
+.set('#loader',{display:'none'});
+mark()})}});
+})();
+</script>
+</body>
+</html>
